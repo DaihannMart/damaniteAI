@@ -48,8 +48,11 @@
 
     <!-- Ventana 4: cuento -->
     <section id="s4" class="screen" hidden>
-      <article><h2 id="title"></h2><div id="body"></div></article>
-      <button type="button" id="again">Crear otro cuento</button>
+      <div class="book"><div id="ptext"></div></div>
+      <div class="nav">
+        <button type="button" class="wood" id="prev">Anterior</button>
+        <button type="button" class="wood" id="next">Siguiente</button>
+      </div>
     </section>
   </main>
 
@@ -103,16 +106,57 @@
         body: JSON.stringify({...state, idea, random})});
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Algo salió mal. Inténtalo de nuevo.");
-      $("title").textContent = d.title;
-      $("body").innerHTML = "";
-      d.body.split(/\n\s*\n/).forEach(t => { const p = document.createElement("p"); p.textContent = t; $("body").append(p); });
-      show("s4");
+      story = d;
+      show("s4");   // primero se muestra para poder medir el texto y paginarlo
+      paginate(); pi = 0; render();
     } catch (e) { fail("e3", e.message); }
     finally { $("loading").hidden = true; document.querySelectorAll("#s3 button").forEach(b => b.disabled = false); }
   }
   $("gen").onclick = () => makeStory(false);
   $("rand").onclick = () => makeStory(true);
-  $("again").onclick = () => { $("idea").value = ""; show("s3"); };
+
+  // ---- Cuento en páginas: el texto se reparte para que quepa en la tarjeta ----
+  let story = null, pages = [], pi = 0;
+
+  function paginate() {
+    const pt = $("ptext");
+    pt.className = "";
+    const words = [];
+    story.body.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).forEach((para, i) =>
+      para.split(/\s+/).forEach((w, j) => words.push({w, sep: (j === 0 && i > 0) ? "\n\n" : " "})));
+    const out = [];
+    let cur = "";
+    for (const {w, sep} of words) {
+      const test = cur ? cur + sep + w : w;
+      pt.textContent = test;
+      if (cur && pt.scrollHeight > pt.clientHeight + 1) { out.push(cur); cur = w; }
+      else cur = test;
+    }
+    if (cur) out.push(cur);
+    pages = [{cover: true, text: story.title}, ...out.map(text => ({text}))];
+  }
+
+  function render() {
+    const p = pages[pi], last = pi === pages.length - 1;
+    $("ptext").className = p.cover ? "cover" : "";
+    $("ptext").textContent = p.text;
+    $("prev").style.visibility = pi === 0 ? "hidden" : "visible";
+    $("next").textContent = last ? "Otro cuento" : "Siguiente";
+  }
+
+  $("prev").onclick = () => { if (pi > 0) { pi--; render(); } };
+  $("next").onclick = () => {
+    if (pi < pages.length - 1) { pi++; render(); }
+    else { $("idea").value = ""; show("s3"); }
+  };
+
+  let rt;
+  window.addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (story && !$("s4").hidden) { paginate(); pi = Math.min(pi, pages.length - 1); render(); }
+    }, 200);
+  });
   </script>
 </body>
 </html>

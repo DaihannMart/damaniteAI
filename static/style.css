@@ -38,6 +38,11 @@ button:disabled{opacity:.5;cursor:default}
 #loading{text-align:center;background:#fffffff0;border-radius:14px;padding:6px}
 .spinner{width:36px;height:36px;margin:12px auto;border:5px solid #ddd;border-top-color:#7b3fe4;border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-article{background:#fffffff2;border-radius:18px;padding:16px;line-height:1.6;font-size:1.05rem}
-article h2{margin-top:0;text-align:center;color:#d6307a}
+/* Ventana 4: tarjeta tipo libro centrada en el claro del bosque */
+#s4{position:relative;justify-content:flex-start;padding:26vh 14% 0;overflow:hidden}
+.book{height:46vh;display:flex;align-items:center;justify-content:center;padding:5% 7%;background:#fbf4e4;border:3px solid #e6d3a3;border-radius:18px;box-shadow:0 6px 18px #0006,inset 0 0 0 5px #fbf4e4,inset 0 0 0 6px #e6d3a3}
+#ptext{width:100%;min-height:0;max-height:100%;overflow:hidden;white-space:pre-line;text-align:center;font-size:clamp(.95rem,2.3vh,1.2rem);line-height:1.5;color:#3b2f4a}
+#ptext.cover{font-size:clamp(1.4rem,4vh,2rem);font-weight:800;color:#d6307a;line-height:1.25}
+.nav{position:absolute;left:14%;right:14%;bottom:6vh;display:flex;justify-content:space-between;gap:12px}
+.wood{width:auto;flex:1;max-width:48%;padding:12px 8px;color:#3b2410;background:linear-gradient(#d9a362,#b9803f);border:2px solid #8a5a28;border-radius:10px;text-shadow:0 1px 0 #ffffff66}
 [hidden]{display:none!important}
